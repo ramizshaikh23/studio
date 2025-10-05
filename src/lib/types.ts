@@ -1,9 +1,8 @@
-import type { GenerateCaptionFromImageOutput } from "@/ai/flows/generate-caption-from-image";
-import type { GenerateCaptionFromVideoOutput } from "@/ai/flows/generate-caption-from-video";
+import type {ControlCaptionStyleOutput} from '@/ai/flows/control-caption-style';
 
-export type CaptionStyle = "brief" | "detailed" | "formal" | "safe";
+export type CaptionStyle = 'brief' | 'detailed' | 'formal' | 'safe';
 
-export type CaptionerOutput = (GenerateCaptionFromImageOutput | GenerateCaptionFromVideoOutput) & {
-    mediaType: "image" | "video";
-    fileName: string;
+export type CaptionerOutput = ControlCaptionStyleOutput & {
+  mediaType: 'image' | 'video';
+  fileName: string;
 };

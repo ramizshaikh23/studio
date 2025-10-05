@@ -17,7 +17,7 @@ const ControlCaptionStyleInputSchema = z.object({
   mediaUri: z
     .string()
     .describe(
-      'The media to caption, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
+      "The media to caption, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   style: z
     .enum(['brief', 'detailed', 'formal', 'safe'])
@@ -27,6 +27,11 @@ export type ControlCaptionStyleInput = z.infer<typeof ControlCaptionStyleInputSc
 
 const ControlCaptionStyleOutputSchema = z.object({
   caption: z.string().describe('The generated caption for the media.'),
+  confidenceScore: z.number().describe('The confidence score of the generated caption.'),
+  attentionMapDataUri: z
+    .string()
+    .optional()
+    .describe('A data URI containing the attention map visualization, if available.'),
 });
 export type ControlCaptionStyleOutput = z.infer<typeof ControlCaptionStyleOutputSchema>;
 
@@ -50,7 +55,8 @@ Instructions:
 - formal: Provide a professional and grammatically correct caption.
 - safe: Provide a caption that is appropriate for all audiences.
 
-Caption:`,
+Please generate a caption for the media. Also provide a confidence score between 0 and 1. For video files, you can optionally provide an attention map as a data URI. Return your answer as a JSON object.
+`,
 });
 
 const controlCaptionStyleFlow = ai.defineFlow(
@@ -61,9 +67,6 @@ const controlCaptionStyleFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    if (!output?.caption) {
-      return { caption: 'Could not generate a caption for this media.' };
-    }
-    return output;
+    return output || { caption: 'Could not generate a caption.', confidenceScore: 0 };
   }
 );
