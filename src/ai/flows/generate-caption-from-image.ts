@@ -45,7 +45,7 @@ Here are the possible styles:
 Style: {{{style}}}
 Image: {{media url=photoDataUri}}
 
-Please generate a caption for the image. Also provide a confidence score between 0 and 1 for the caption. Return your answer as a JSON object. Ensure the \"caption\" and \"confidenceScore\" fields are populated.
+Please generate a caption for the image. Also provide a confidence score between 0 and 1 for the caption. Return your answer as a JSON object. Ensure the "caption" and "confidenceScore" fields are populated.
 `,
 });
 
@@ -57,7 +57,6 @@ const generateCaptionFromImageFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    // @ts-expect-error output can be null
-    return output!;
+    return output ?? { caption: '', confidenceScore: 0 };
   }
 );
