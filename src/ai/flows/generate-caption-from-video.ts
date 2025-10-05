@@ -71,6 +71,9 @@ const generateCaptionFromVideoFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await generateCaptionFromVideoPrompt(input);
-    return output ?? { caption: '', confidenceScore: 0 };
+    if (!output) {
+      return { caption: 'Could not generate a caption for this video.', confidenceScore: 0 };
+    }
+    return output;
   }
 );

@@ -57,6 +57,9 @@ const generateCaptionFromImageFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output ?? { caption: '', confidenceScore: 0 };
+    if (!output) {
+      return { caption: 'Could not generate a caption for this image.', confidenceScore: 0 };
+    }
+    return output;
   }
 );

@@ -61,6 +61,9 @@ const controlCaptionStyleFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output ?? { caption: '' };
+    if (!output) {
+      return { caption: 'Could not generate a caption for this media.' };
+    }
+    return output;
   }
 );
