@@ -14,10 +14,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ControlCaptionStyleInputSchema = z.object({
-  imageUri: z
+  mediaUri: z
     .string()
     .describe(
-      'The image to caption, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' // Corrected typo here
+      'The media to caption, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
   style: z
     .enum(['brief', 'detailed', 'formal', 'safe'])
@@ -26,7 +26,7 @@ const ControlCaptionStyleInputSchema = z.object({
 export type ControlCaptionStyleInput = z.infer<typeof ControlCaptionStyleInputSchema>;
 
 const ControlCaptionStyleOutputSchema = z.object({
-  caption: z.string().describe('The generated caption for the image.'),
+  caption: z.string().describe('The generated caption for the media.'),
 });
 export type ControlCaptionStyleOutput = z.infer<typeof ControlCaptionStyleOutputSchema>;
 
@@ -38,9 +38,9 @@ const prompt = ai.definePrompt({
   name: 'controlCaptionStylePrompt',
   input: {schema: ControlCaptionStyleInputSchema},
   output: {schema: ControlCaptionStyleOutputSchema},
-  prompt: `You are an AI caption generator. Generate a caption for the given image in the specified style.
+  prompt: `You are an AI caption generator. Generate a caption for the given media in the specified style.
 
-Image: {{media url=imageUri}}
+Media: {{media url=mediaUri}}
 
 Style: {{{style}}}
 
@@ -50,7 +50,7 @@ Instructions:
 - formal: Provide a professional and grammatically correct caption.
 - safe: Provide a caption that is appropriate for all audiences.
 
-Caption:`, // Added 'Caption:' to the end of the prompt
+Caption:`,
 });
 
 const controlCaptionStyleFlow = ai.defineFlow(
@@ -61,7 +61,7 @@ const controlCaptionStyleFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    if (!output) {
+    if (!output?.caption) {
       return { caption: 'Could not generate a caption for this media.' };
     }
     return output;
